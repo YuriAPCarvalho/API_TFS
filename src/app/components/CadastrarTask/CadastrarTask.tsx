@@ -473,6 +473,7 @@ export default function CadastrarTask() {
 
   const handleLoginSuccess = async (values: any, submittedFormValues?: any) => {
     setLoading(true);
+    let personalizadasCriadas = 0;
     try {
       const encryptedPassword = encryptPassword(values.senha);
       const authPayload = {
@@ -718,6 +719,7 @@ export default function CadastrarTask() {
 
             const successes = results.filter((resp) => resp?.success);
             const failures = results.filter((resp) => !resp?.success);
+            personalizadasCriadas += successes.length;
 
             successes.forEach((resp) => {
               toast.success(resp?.message || "Task criada com sucesso!");
@@ -1063,6 +1065,11 @@ export default function CadastrarTask() {
     } catch (error: any) {
       toast.error(error?.message || "Erro ao cadastrar.");
     } finally {
+      // Se nenhuma task foi criada, mantém o arquivo para nova tentativa
+      if (personalizadasCriadas > 0) {
+        form.resetFields(["arquivo"]);
+        setTaskExcel(null);
+      }
       setLoading(false);
       setIsModalOpen(false);
     }
