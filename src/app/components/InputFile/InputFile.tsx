@@ -27,6 +27,8 @@ export default function InputFileComponent({
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
+    // Limpa o input nativo para permitir selecionar o mesmo arquivo novamente
+    event.target.value = "";
     setFileName(file?.name ?? null);
     onChange?.(file);
   };

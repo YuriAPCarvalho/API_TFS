@@ -1,4 +1,4 @@
-export const LogoSistema = ({ className = "" }) => (
+export const LogoSistema = () => (
   <svg
     width="405"
     height="379"

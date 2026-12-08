@@ -79,7 +79,7 @@ function HomeContent() {
           <div className={Styles.right_section}>
             <div className={Styles.background_overlay}>
               <div className={Styles.logo_container}>
-                <LogoSistema className={Styles.logoSistema} />
+                <LogoSistema />
               </div>
             </div>
           </div>

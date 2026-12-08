@@ -6,13 +6,13 @@ export function getDiffMinutes(date: Date, date2: Date) {
 }
 
 export function fixDate(date: string) {
-  var dataHora = date?.split(" ");
+  const dataHora = date?.split(" ");
 
-  var daux = moment(dataHora[0], "DD/MM/YYYY", true).format();
+  const daux = moment(dataHora[0], "DD/MM/YYYY", true).format();
 
-  var dauxData = daux.split("T");
+  const dauxData = daux.split("T");
 
-  var dataHoraFormatada = dauxData[0] + "T" + dataHora[1];
+  const dataHoraFormatada = dauxData[0] + "T" + dataHora[1];
 
   return dataHoraFormatada;
 }

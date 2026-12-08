@@ -3,15 +3,11 @@ import { ParsedUrlQuery } from "querystring";
 import { server } from "../config";
 import { getCookie, hasCookie, setCookie } from "cookies-next";
 import { getDiffMinutes } from "./date";
-import Router, { NextRouter, useRouter } from "next/router";
-import { redirect } from "next/dist/server/api-utils";
-import { NextRequest, NextResponse } from "next/server";
 
 export const getAuthHeaders = async (
   serverSide = false,
   rotaProtegida = true,
-  contextServerSide?: GetServerSidePropsContext<ParsedUrlQuery, PreviewData>,
-  request?: NextRequest
+  contextServerSide?: GetServerSidePropsContext<ParsedUrlQuery, PreviewData>
 ) => {
   let customHeaders = {};
 
@@ -61,20 +57,20 @@ export const getAuthHeaders = async (
 
 const renovarToken = async (
   cookie: any,
-  setCookie: Function,
-  setHeader: Function
+  setCookie: (body: any) => void,
+  setHeader: (accessToken: any) => void
 ) => {
-  let token = JSON.parse(cookie);
+  const token = JSON.parse(cookie);
   if (verificarNecessidadeRenovarToken(cookie)) {
-    let result = await fetch(`${server}/api/Usuario/RenewToken`, {
+    const result = await fetch(`${server}/api/Usuario/RenewToken`, {
       cache: "no-store",
       method: "POST",
       headers: { "Custom-Authorization": token?.access_token },
     });
 
     if (result.ok) {
-      let data = await result.json();
-      let body = data?.data;
+      const data = await result.json();
+      const body = data?.data;
       setCookie(body);
       setHeader(body?.access_token);
     }
@@ -84,7 +80,7 @@ const renovarToken = async (
 };
 
 const verificarNecessidadeRenovarToken = (cookie: any) => {
-  let token = JSON.parse(cookie);
+  const token = JSON.parse(cookie);
   const DATA_ATUAL = new Date();
   const DATA_EXPIRACAO_TOKEN = new Date(token.expiration);
   const MINUTOS_RESTANTES_EXPIRACAO_TOKEN = getDiffMinutes(

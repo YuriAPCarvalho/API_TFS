@@ -6,9 +6,9 @@ import InputComponent from "../Input/Input";
 
 interface ModalLoginGSIProps {
   visible: any;
-  setVisibleFalse: Function;
+  setVisibleFalse: () => void;
   showMessage?: boolean;
-  onFinish: Function;
+  onFinish: (credentials: { usuario: string; senha: string }) => void;
 }
 
 export default function ModalLoginGSI(props: ModalLoginGSIProps) {
@@ -115,7 +115,7 @@ export default function ModalLoginGSI(props: ModalLoginGSIProps) {
               <div className={Style.buttonContainer}>
                 <Button
                   className={"buttonPrimaryOutline"}
-                  onClick={() => props.setVisibleFalse(false)}
+                  onClick={() => props.setVisibleFalse()}
                   disabled={loading}
                 >
                   Cancelar
