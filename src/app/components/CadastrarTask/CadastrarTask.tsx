@@ -23,6 +23,30 @@ import { setAuthCookie } from "@/app/utils/authCookie";
 import { replaceReservedWords, getPbiCriterioAceite } from "@/app/utils/replaceReservedWords";
 import { fetchSprintReservedWords } from "@/app/utils/fetchSprintReservedWords";
 
+// Declarado fora de CadastrarTask para não ser recriado (e remontado) a cada render.
+// value/onChange são injetados pelo Form.Item "arquivo".
+function ArquivoUpload({
+  value,
+  onChange,
+  onArquivo,
+}: {
+  value?: File | null;
+  onChange?: (file: File | null) => void;
+  onArquivo: (file: File | null) => Promise<void>;
+}) {
+  return (
+    <InputFileComponent
+      name="Arquivo"
+      accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+      value={value ?? undefined}
+      onChange={async (file) => {
+        onChange?.(file);
+        await onArquivo(file);
+      }}
+    />
+  );
+}
+
 export default function CadastrarTask() {
   const [form] = Form.useForm();
   const [selectedDates, setSelectedDates] = useState<Date[]>([]);
@@ -30,9 +54,6 @@ export default function CadastrarTask() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formValues, setFormValues] = useState<any>(null);
   const [taskExcel, setTaskExcel] = useState<any>(null);
-  const [areaPathPBI, setAreaPathPBI] = useState<any>(null);
-  const [pullRequests, setPullRequests] = useState<any[]>([]);
-  const [groupMembers, setGroupMembers] = useState<any[]>([]);
   const [groupMembersOptions, setGroupMembersOptions] = useState<
     { value: string; label: string }[]
   >([]);
@@ -92,7 +113,7 @@ export default function CadastrarTask() {
       } else {
         setWorkItems([]);
       }
-    } catch (error) {
+    } catch {
       setWorkItems([]);
     }
   };
@@ -155,7 +176,7 @@ export default function CadastrarTask() {
         );
         setSprints(sprintsData);
       }
-    } catch (error) {}
+    } catch {}
   };
 
   useEffect(() => {
@@ -172,7 +193,7 @@ export default function CadastrarTask() {
           setSavedUser(decryptedUser);
           fetchSprints(decryptedUser.usuario, decryptedUser.senha);
           fetchGroupMembers(decryptedUser.usuario, decryptedUser.senha);
-        } catch (error) {}
+        } catch {}
       }
     }
   }, []);
@@ -226,7 +247,7 @@ export default function CadastrarTask() {
       } else {
         setIsModalOpen(true);
       }
-    } catch (error) {
+    } catch {
       toast.error("Erro ao processar formulário.");
     } finally {
       setLoading(false);
@@ -245,8 +266,6 @@ export default function CadastrarTask() {
       });
 
       if (response.success && response.data?.identities) {
-        setGroupMembers(response.data.identities);
-
         const membersOptions = response.data.identities.map((identity: any) => {
           const friendlyName =
             identity.FriendlyDisplayName ||
@@ -261,7 +280,7 @@ export default function CadastrarTask() {
 
         setGroupMembersOptions(membersOptions);
       }
-    } catch (error) {}
+    } catch {}
   };
 
   const fetchPullRequests = async (
@@ -306,7 +325,6 @@ export default function CadastrarTask() {
           });
         }
 
-        setPullRequests(filteredPRs);
         toast.success(
           `${filteredPRs.length} pull requests encontrados${selectedDates.length > 0 ? " para as datas selecionadas" : ""}`,
         );
@@ -321,7 +339,7 @@ export default function CadastrarTask() {
       } else {
         toast.error("Erro ao buscar pull requests");
       }
-    } catch (error) {
+    } catch {
       toast.error("Erro ao buscar pull requests");
     }
   };
@@ -493,7 +511,7 @@ export default function CadastrarTask() {
           fetchPullRequests(values.usuario, values.senha, fv),
         ]);
       } else {
-        let excelTasks: any[] | null =
+        const excelTasks: any[] | null =
           fv.tipoTarefa === "personalizado"
             ? (fv.excelTasks ?? taskExcel)
             : null;
@@ -1105,24 +1123,6 @@ export default function CadastrarTask() {
     }
   };
 
-  const ArquivoUpload = ({
-    value,
-    onChange,
-  }: {
-    value?: File | null;
-    onChange?: (file: File | null) => void;
-  }) => (
-    <InputFileComponent
-      name="Arquivo"
-      accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
-      value={value ?? undefined}
-      onChange={async (file) => {
-        onChange?.(file);
-        await processArquivo(file);
-      }}
-    />
-  );
-
   return (
     <div className={Style.container}>
       <div className={Style.titleDiv}>
@@ -1262,7 +1262,7 @@ export default function CadastrarTask() {
               },
             ]}
           >
-            <ArquivoUpload />
+            <ArquivoUpload onArquivo={processArquivo} />
           </Form.Item>
         )}
 
@@ -1298,10 +1298,7 @@ export default function CadastrarTask() {
         >
           <DateSelectorComponent
             name="Data"
-            onChange={(dates) => {
-              setSelectedDates(dates);
-              form.setFieldValue("data", dates);
-            }}
+            onChange={(dates) => setSelectedDates(dates)}
           />
         </Form.Item>
 

@@ -15,22 +15,17 @@ export default function DateSelectorComponent({
   const [selectedDates, setSelectedDates] = useState<Date[]>([]);
 
   const handleChange = (date: Date | null) => {
-    if (date) {
-      setSelectedDates((prevDates) => {
-        let updatedDates;
+    if (!date) return;
 
-        if (prevDates.some((d) => d.getTime() === date.getTime())) {
-          updatedDates = prevDates.filter(
-            (d) => d.getTime() !== date.getTime(),
-          );
-        } else {
-          updatedDates = [...prevDates, date];
-        }
+    const jaSelecionada = selectedDates.some(
+      (d) => d.getTime() === date.getTime(),
+    );
+    const updatedDates = jaSelecionada
+      ? selectedDates.filter((d) => d.getTime() !== date.getTime())
+      : [...selectedDates, date];
 
-        onChange?.(updatedDates);
-        return updatedDates;
-      });
-    }
+    setSelectedDates(updatedDates);
+    onChange?.(updatedDates);
   };
 
   return (
